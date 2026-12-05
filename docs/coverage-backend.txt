@@ -1,0 +1,33 @@
+File                    | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+------------------------|---------|----------|---------|---------|-------------------
+All files               |   96.52 |    77.77 |    94.2 |   97.67 |                   
+ src                    |     100 |       50 |     100 |     100 |                   
+  app.module.ts         |     100 |      100 |     100 |     100 |                   
+  configure-app.ts      |     100 |       50 |     100 |     100 | 9                 
+  data-source.ts        |     100 |       50 |     100 |     100 | 9-13              
+  entities.ts           |     100 |      100 |     100 |     100 |                   
+ src/admin              |   93.67 |    56.25 |     100 |   97.22 |                   
+  admin.controller.ts   |   92.95 |    56.25 |     100 |   96.96 | 78,101            
+  admin.module.ts       |     100 |      100 |     100 |     100 |                   
+ src/auth               |   98.07 |    86.66 |     100 |    97.8 |                   
+  auth.controller.ts    |     100 |       50 |     100 |     100 | 7-13              
+  auth.module.ts        |    92.3 |    66.66 |     100 |    90.9 | 15                
+  auth.service.ts       |     100 |    85.71 |     100 |     100 | 41                
+  guards.ts             |   96.15 |      100 |     100 |   94.73 | 32                
+  login-throttle.ts     |     100 |      100 |     100 |     100 |                   
+ src/catalog            |     100 |    92.85 |     100 |     100 |                   
+  catalog.controller.ts |     100 |    92.85 |     100 |     100 | 15                
+  catalog.module.ts     |     100 |      100 |     100 |     100 |                   
+ src/common             |   71.42 |      100 |       0 |     100 |                   
+  page-query.ts         |   71.42 |      100 |       0 |     100 |                   
+ src/orders             |   94.65 |    83.33 |   90.47 |   95.53 |                   
+  dto.ts                |     100 |      100 |     100 |     100 |                   
+  orders.controller.ts  |   94.73 |      100 |      80 |   94.11 | 37                
+  orders.module.ts      |     100 |      100 |     100 |     100 |                   
+  orders.service.ts     |   93.54 |    81.25 |   93.33 |   94.87 | 25-26,155-161     
+------------------------|---------|----------|---------|---------|-------------------
+Test Suites: 5 passed, 5 total
+Tests:       57 passed, 57 total
+Snapshots:   0 total
+Time:        43.351 s, estimated 46 s
+Ran all test suites.
