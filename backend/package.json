@@ -1,0 +1,76 @@
+{
+    "name": "shop-backend",
+    "version": "1.0.0",
+    "private": true,
+    "engines": {
+        "node": ">=24"
+    },
+    "scripts": {
+        "build": "tsc -p tsconfig.json",
+        "start": "node dist/main.js",
+        "dev": "ts-node src/main.ts",
+        "migrate": "typeorm-ts-node-commonjs migration:run -d src/data-source.ts",
+        "migration:generate": "typeorm-ts-node-commonjs migration:generate -d src/data-source.ts",
+        "seed": "ts-node src/seed.ts",
+        "db:prepare": "npm run migrate && npm run seed",
+        "test": "jest --runInBand",
+        "test:cov": "jest --runInBand --coverage"
+    },
+    "dependencies": {
+        "@nestjs/common": "10.4.4",
+        "@nestjs/core": "10.4.4",
+        "@nestjs/jwt": "10.2.0",
+        "@nestjs/platform-express": "10.4.4",
+        "@nestjs/typeorm": "10.0.2",
+        "bcryptjs": "2.4.3",
+        "class-transformer": "0.5.1",
+        "class-validator": "0.14.1",
+        "dotenv": "16.4.5",
+        "pg": "8.13.0",
+        "reflect-metadata": "0.2.2",
+        "rxjs": "7.8.1",
+        "typeorm": "0.3.20"
+    },
+    "devDependencies": {
+        "@nestjs/testing": "^10.4.4",
+        "@types/bcryptjs": "2.4.6",
+        "@types/express": "4.17.21",
+        "@types/jest": "29.5.13",
+        "@types/node": "20.16.5",
+        "@types/supertest": "6.0.2",
+        "jest": "29.7.0",
+        "supertest": "7.0.0",
+        "ts-jest": "29.2.5",
+        "ts-node": "10.9.2",
+        "typescript": "5.6.2"
+    },
+    "jest": {
+        "moduleFileExtensions": [
+            "js",
+            "json",
+            "ts"
+        ],
+        "rootDir": ".",
+        "testRegex": "test/.*\\.spec\\.ts$",
+        "transform": {
+            "^.+\\.ts$": "ts-jest"
+        },
+        "testEnvironment": "node",
+        "testTimeout": 30000,
+        "verbose": true,
+        "setupFiles": [
+            "<rootDir>/test/env.ts"
+        ],
+        "collectCoverageFrom": [
+            "src/**/*.ts",
+            "!src/migrations/**",
+            "!src/seed.ts",
+            "!src/main.ts"
+        ],
+        "coverageReporters": [
+            "text",
+            "json-summary"
+        ],
+        "coverageDirectory": "coverage"
+    }
+}

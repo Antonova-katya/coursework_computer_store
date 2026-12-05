@@ -1,0 +1,102 @@
+Timing is on.
+Time: 3.801 ms
+Time: 0.429 ms
+Time: 1.469 ms
+== кількість тестових замовлень
+ count 
+-------
+   100
+(1 row)
+
+Time: 0.361 ms
+== список замовлень покупця, сортування за датою
+                                                  QUERY PLAN                                                   
+---------------------------------------------------------------------------------------------------------------
+ Limit  (cost=780.26..780.26 rows=2 width=68) (actual time=0.292..0.293 rows=2 loops=1)
+   Buffers: shared hit=782
+   ->  Sort  (cost=780.26..780.26 rows=2 width=68) (actual time=0.291..0.292 rows=2 loops=1)
+         Sort Key: created_at DESC
+         Sort Method: quicksort  Memory: 25kB
+         Buffers: shared hit=782
+         ->  Seq Scan on orders  (cost=0.00..780.25 rows=2 width=68) (actual time=0.012..0.263 rows=2 loops=1)
+               Filter: (user_id = 3)
+               Rows Removed by Filter: 98
+               Buffers: shared hit=779
+ Planning:
+   Buffers: shared hit=23
+ Planning Time: 0.127 ms
+ Execution Time: 0.311 ms
+(14 rows)
+
+Time: 1.196 ms
+== фільтр за статусом
+                                                   QUERY PLAN                                                    
+-----------------------------------------------------------------------------------------------------------------
+ Limit  (cost=780.83..780.88 rows=20 width=68) (actual time=0.223..0.225 rows=20 loops=1)
+   Buffers: shared hit=779
+   ->  Sort  (cost=780.83..780.89 rows=25 width=68) (actual time=0.222..0.223 rows=20 loops=1)
+         Sort Key: created_at DESC
+         Sort Method: quicksort  Memory: 26kB
+         Buffers: shared hit=779
+         ->  Seq Scan on orders  (cost=0.00..780.25 rows=25 width=68) (actual time=0.007..0.207 rows=25 loops=1)
+               Filter: ((status)::text = 'paid'::text)
+               Rows Removed by Filter: 75
+               Buffers: shared hit=779
+ Planning Time: 0.039 ms
+ Execution Time: 0.239 ms
+(12 rows)
+
+Time: 0.497 ms
+== відкриття запису за id
+                                                                QUERY PLAN                                                                
+------------------------------------------------------------------------------------------------------------------------------------------
+ Bitmap Heap Scan on orders  (cost=20.28..24.29 rows=1 width=68) (actual time=0.009..0.009 rows=1 loops=1)
+   Recheck Cond: (id = 145601)
+   Heap Blocks: exact=1
+   Buffers: shared hit=3
+   ->  Bitmap Index Scan on "PK_710e2d4957aa5878dfe94e4ac2f"  (cost=0.00..20.27 rows=1 width=0) (actual time=0.006..0.006 rows=1 loops=1)
+         Index Cond: (id = 145601)
+         Buffers: shared hit=2
+ Planning Time: 0.042 ms
+ Execution Time: 0.035 ms
+(9 rows)
+
+Time: 0.239 ms
+== пагінація з великим зсувом (тест обсягу, не шлях застосунку)
+                                                    QUERY PLAN                                                     
+-------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=783.57..783.57 rows=1 width=68) (actual time=0.298..0.298 rows=0 loops=1)
+   Buffers: shared hit=779
+   ->  Sort  (cost=783.32..783.57 rows=100 width=68) (actual time=0.291..0.295 rows=100 loops=1)
+         Sort Key: created_at DESC
+         Sort Method: quicksort  Memory: 32kB
+         Buffers: shared hit=779
+         ->  Seq Scan on orders  (cost=0.00..780.00 rows=100 width=68) (actual time=0.010..0.258 rows=100 loops=1)
+               Buffers: shared hit=779
+ Planning Time: 0.033 ms
+ Execution Time: 0.317 ms
+(10 rows)
+
+Time: 0.507 ms
+== зміна стану (відкочується)
+BEGIN
+Time: 0.081 ms
+                                                                   QUERY PLAN                                                                   
+------------------------------------------------------------------------------------------------------------------------------------------------
+ Update on orders  (cost=20.28..24.29 rows=0 width=0) (actual time=0.158..0.158 rows=0 loops=1)
+   Buffers: shared hit=11
+   ->  Bitmap Heap Scan on orders  (cost=20.28..24.29 rows=1 width=38) (actual time=0.015..0.016 rows=1 loops=1)
+         Recheck Cond: (id = 145604)
+         Filter: ((status)::text = 'new'::text)
+         Heap Blocks: exact=1
+         Buffers: shared hit=3
+         ->  Bitmap Index Scan on "PK_710e2d4957aa5878dfe94e4ac2f"  (cost=0.00..20.27 rows=1 width=0) (actual time=0.008..0.008 rows=1 loops=1)
+               Index Cond: (id = 145604)
+               Buffers: shared hit=2
+ Planning Time: 0.123 ms
+ Execution Time: 0.284 ms
+(12 rows)
+
+Time: 0.613 ms
+ROLLBACK
+Time: 0.096 ms

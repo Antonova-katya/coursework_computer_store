@@ -1,0 +1,84 @@
+Timing is on.
+Time: 5.092 ms
+Time: 1.051 ms
+Time: 1.714 ms
+== кількість тестових замовлень
+ count 
+-------
+ 10000
+(1 row)
+
+Time: 1.420 ms
+== список замовлень покупця, сортування за датою
+                                                                 QUERY PLAN                                                                 
+--------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.29..71.01 rows=20 width=70) (actual time=0.018..0.131 rows=20 loops=1)
+   Buffers: shared hit=68
+   ->  Index Scan using idx_orders_user_created on orders  (cost=0.29..707.56 rows=200 width=70) (actual time=0.018..0.128 rows=20 loops=1)
+         Index Cond: (user_id = 42)
+         Buffers: shared hit=68
+ Planning:
+   Buffers: shared hit=16
+ Planning Time: 0.143 ms
+ Execution Time: 0.159 ms
+(9 rows)
+
+Time: 1.310 ms
+== фільтр за статусом
+                                                                   QUERY PLAN                                                                   
+------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.29..20.36 rows=20 width=70) (actual time=0.025..0.051 rows=20 loops=1)
+   Buffers: shared hit=46
+   ->  Index Scan using idx_orders_status_created on orders  (cost=0.29..2509.32 rows=2500 width=70) (actual time=0.024..0.048 rows=20 loops=1)
+         Index Cond: ((status)::text = 'paid'::text)
+         Buffers: shared hit=46
+ Planning Time: 0.054 ms
+ Execution Time: 0.097 ms
+(7 rows)
+
+Time: 0.378 ms
+== відкриття запису за id
+                                                                QUERY PLAN                                                                
+------------------------------------------------------------------------------------------------------------------------------------------
+ Index Scan using "PK_710e2d4957aa5878dfe94e4ac2f" on orders  (cost=0.29..8.30 rows=1 width=70) (actual time=0.030..0.031 rows=1 loops=1)
+   Index Cond: (id = 182101)
+   Buffers: shared hit=3
+ Planning Time: 0.042 ms
+ Execution Time: 0.043 ms
+(5 rows)
+
+Time: 0.282 ms
+== пагінація з великим зсувом (тест обсягу, не шлях застосунку)
+                                                      QUERY PLAN                                                       
+-----------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=1375.89..1375.94 rows=20 width=70) (actual time=3.213..3.217 rows=20 loops=1)
+   Buffers: shared hit=602
+   ->  Sort  (cost=1363.39..1388.39 rows=10000 width=70) (actual time=2.745..3.077 rows=5020 loops=1)
+         Sort Key: created_at DESC
+         Sort Method: quicksort  Memory: 1088kB
+         Buffers: shared hit=602
+         ->  Seq Scan on orders  (cost=0.00..699.00 rows=10000 width=70) (actual time=0.266..0.822 rows=10000 loops=1)
+               Buffers: shared hit=599
+ Planning Time: 0.056 ms
+ Execution Time: 3.321 ms
+(10 rows)
+
+Time: 3.657 ms
+== зміна стану (відкочується)
+BEGIN
+Time: 0.102 ms
+                                                                   QUERY PLAN                                                                   
+------------------------------------------------------------------------------------------------------------------------------------------------
+ Update on orders  (cost=0.29..8.30 rows=0 width=0) (actual time=0.284..0.285 rows=0 loops=1)
+   Buffers: shared hit=22
+   ->  Index Scan using "PK_710e2d4957aa5878dfe94e4ac2f" on orders  (cost=0.29..8.30 rows=1 width=38) (actual time=0.016..0.017 rows=1 loops=1)
+         Index Cond: (id = 182104)
+         Filter: ((status)::text = 'new'::text)
+         Buffers: shared hit=3
+ Planning Time: 0.061 ms
+ Execution Time: 0.411 ms
+(8 rows)
+
+Time: 0.666 ms
+ROLLBACK
+Time: 0.105 ms

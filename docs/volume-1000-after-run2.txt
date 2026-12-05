@@ -1,0 +1,92 @@
+Timing is on.
+Time: 3.628 ms
+Time: 1.134 ms
+Time: 2.384 ms
+== кількість тестових замовлень
+ count 
+-------
+  1000
+(1 row)
+
+Time: 0.640 ms
+== список замовлень покупця, сортування за датою
+                                                                  QUERY PLAN                                                                   
+-----------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=75.73..75.78 rows=20 width=69) (actual time=0.256..0.259 rows=20 loops=1)
+   Buffers: shared hit=138
+   ->  Sort  (cost=75.73..75.78 rows=20 width=69) (actual time=0.254..0.256 rows=20 loops=1)
+         Sort Key: created_at DESC
+         Sort Method: quicksort  Memory: 26kB
+         Buffers: shared hit=138
+         ->  Bitmap Heap Scan on orders  (cost=8.43..75.30 rows=20 width=69) (actual time=0.203..0.218 rows=20 loops=1)
+               Recheck Cond: (user_id = 42)
+               Heap Blocks: exact=131
+               Buffers: shared hit=135
+               ->  Bitmap Index Scan on idx_orders_user_created  (cost=0.00..8.43 rows=20 width=0) (actual time=0.060..0.061 rows=292 loops=1)
+                     Index Cond: (user_id = 42)
+                     Buffers: shared hit=4
+ Planning:
+   Buffers: shared hit=16
+ Planning Time: 0.268 ms
+ Execution Time: 0.316 ms
+(17 rows)
+
+Time: 1.817 ms
+== фільтр за статусом
+                                                                  QUERY PLAN                                                                  
+----------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.28..66.00 rows=20 width=69) (actual time=0.031..0.076 rows=20 loops=1)
+   Buffers: shared hit=61
+   ->  Index Scan using idx_orders_status_created on orders  (cost=0.28..821.86 rows=250 width=69) (actual time=0.030..0.073 rows=20 loops=1)
+         Index Cond: ((status)::text = 'paid'::text)
+         Buffers: shared hit=61
+ Planning Time: 0.080 ms
+ Execution Time: 0.111 ms
+(7 rows)
+
+Time: 0.527 ms
+== відкриття запису за id
+                                                                QUERY PLAN                                                                
+------------------------------------------------------------------------------------------------------------------------------------------
+ Index Scan using "PK_710e2d4957aa5878dfe94e4ac2f" on orders  (cost=0.28..8.29 rows=1 width=69) (actual time=0.021..0.022 rows=1 loops=1)
+   Index Cond: (id = 180101)
+   Buffers: shared hit=3
+ Planning Time: 0.048 ms
+ Execution Time: 0.036 ms
+(5 rows)
+
+Time: 0.300 ms
+== пагінація з великим зсувом (тест обсягу, не шлях застосунку)
+                                                     QUERY PLAN                                                      
+---------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=464.33..464.33 rows=1 width=69) (actual time=0.579..0.580 rows=0 loops=1)
+   Buffers: shared hit=402
+   ->  Sort  (cost=461.83..464.33 rows=1000 width=69) (actual time=0.524..0.553 rows=1000 loops=1)
+         Sort Key: created_at DESC
+         Sort Method: quicksort  Memory: 95kB
+         Buffers: shared hit=402
+         ->  Seq Scan on orders  (cost=0.00..412.00 rows=1000 width=69) (actual time=0.292..0.347 rows=1000 loops=1)
+               Buffers: shared hit=402
+ Planning Time: 0.041 ms
+ Execution Time: 0.638 ms
+(10 rows)
+
+Time: 0.911 ms
+== зміна стану (відкочується)
+BEGIN
+Time: 0.090 ms
+                                                                   QUERY PLAN                                                                   
+------------------------------------------------------------------------------------------------------------------------------------------------
+ Update on orders  (cost=0.28..8.29 rows=0 width=0) (actual time=0.229..0.230 rows=0 loops=1)
+   Buffers: shared hit=21
+   ->  Index Scan using "PK_710e2d4957aa5878dfe94e4ac2f" on orders  (cost=0.28..8.29 rows=1 width=38) (actual time=0.019..0.020 rows=1 loops=1)
+         Index Cond: (id = 180104)
+         Filter: ((status)::text = 'new'::text)
+         Buffers: shared hit=3
+ Planning Time: 0.069 ms
+ Execution Time: 0.378 ms
+(8 rows)
+
+Time: 0.680 ms
+ROLLBACK
+Time: 0.107 ms

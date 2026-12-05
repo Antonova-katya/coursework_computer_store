@@ -1,0 +1,94 @@
+Timing is on.
+Time: 5.385 ms
+Time: 1.015 ms
+Time: 2.195 ms
+== кількість тестових замовлень
+ count 
+-------
+  1000
+(1 row)
+
+Time: 0.844 ms
+== список замовлень покупця, сортування за датою
+                                                   QUERY PLAN                                                    
+-----------------------------------------------------------------------------------------------------------------
+ Limit  (cost=791.93..791.98 rows=20 width=69) (actual time=0.342..0.345 rows=20 loops=1)
+   Buffers: shared hit=782
+   ->  Sort  (cost=791.93..791.98 rows=20 width=69) (actual time=0.342..0.343 rows=20 loops=1)
+         Sort Key: created_at DESC
+         Sort Method: quicksort  Memory: 26kB
+         Buffers: shared hit=782
+         ->  Seq Scan on orders  (cost=0.00..791.50 rows=20 width=69) (actual time=0.036..0.315 rows=20 loops=1)
+               Filter: (user_id = 42)
+               Rows Removed by Filter: 980
+               Buffers: shared hit=779
+ Planning:
+   Buffers: shared hit=23
+ Planning Time: 0.145 ms
+ Execution Time: 0.369 ms
+(14 rows)
+
+Time: 1.544 ms
+== фільтр за статусом
+                                                    QUERY PLAN                                                     
+-------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=798.15..798.20 rows=20 width=69) (actual time=0.343..0.345 rows=20 loops=1)
+   Buffers: shared hit=779
+   ->  Sort  (cost=798.15..798.78 rows=250 width=69) (actual time=0.342..0.343 rows=20 loops=1)
+         Sort Key: created_at DESC
+         Sort Method: top-N heapsort  Memory: 27kB
+         Buffers: shared hit=779
+         ->  Seq Scan on orders  (cost=0.00..791.50 rows=250 width=69) (actual time=0.033..0.312 rows=250 loops=1)
+               Filter: ((status)::text = 'paid'::text)
+               Rows Removed by Filter: 750
+               Buffers: shared hit=779
+ Planning Time: 0.030 ms
+ Execution Time: 0.366 ms
+(12 rows)
+
+Time: 0.601 ms
+== відкриття запису за id
+                                                                QUERY PLAN                                                                
+------------------------------------------------------------------------------------------------------------------------------------------
+ Index Scan using "PK_710e2d4957aa5878dfe94e4ac2f" on orders  (cost=0.28..8.29 rows=1 width=69) (actual time=0.015..0.016 rows=1 loops=1)
+   Index Cond: (id = 147801)
+   Buffers: shared hit=5
+ Planning Time: 0.026 ms
+ Execution Time: 0.027 ms
+(5 rows)
+
+Time: 0.197 ms
+== пагінація з великим зсувом (тест обсягу, не шлях застосунку)
+                                                     QUERY PLAN                                                      
+---------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=841.33..841.33 rows=1 width=69) (actual time=0.627..0.628 rows=0 loops=1)
+   Buffers: shared hit=779
+   ->  Sort  (cost=838.83..841.33 rows=1000 width=69) (actual time=0.562..0.601 rows=1000 loops=1)
+         Sort Key: created_at DESC
+         Sort Method: quicksort  Memory: 95kB
+         Buffers: shared hit=779
+         ->  Seq Scan on orders  (cost=0.00..789.00 rows=1000 width=69) (actual time=0.041..0.274 rows=1000 loops=1)
+               Buffers: shared hit=779
+ Planning Time: 0.033 ms
+ Execution Time: 0.704 ms
+(10 rows)
+
+Time: 0.958 ms
+== зміна стану (відкочується)
+BEGIN
+Time: 0.080 ms
+                                                                   QUERY PLAN                                                                   
+------------------------------------------------------------------------------------------------------------------------------------------------
+ Update on orders  (cost=0.28..8.29 rows=0 width=0) (actual time=0.253..0.254 rows=0 loops=1)
+   Buffers: shared hit=13
+   ->  Index Scan using "PK_710e2d4957aa5878dfe94e4ac2f" on orders  (cost=0.28..8.29 rows=1 width=38) (actual time=0.015..0.017 rows=1 loops=1)
+         Index Cond: (id = 147804)
+         Filter: ((status)::text = 'new'::text)
+         Buffers: shared hit=5
+ Planning Time: 0.042 ms
+ Execution Time: 0.356 ms
+(8 rows)
+
+Time: 0.559 ms
+ROLLBACK
+Time: 0.077 ms

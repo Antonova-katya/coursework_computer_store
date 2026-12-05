@@ -1,0 +1,27 @@
+Дата: 2026-12-05T22:46:13+02:00
+Коміт: 
+ОС: Windows 10 Pro (build 26300), Git Bash (MINGW64)
+Node: 
+Chrome: 
+---
+
+Running 14 tests using 1 worker
+
+  ok 1 [chrome] › mobile.spec.ts:10:9 › ширина 360px › каталог без горизонтального скролу (1.9s)
+  ok 2 [chrome] › mobile.spec.ts:16:9 › ширина 360px › кошик без горизонтального скролу (789ms)
+  ok 3 [chrome] › mobile.spec.ts:10:9 › ширина 768px › каталог без горизонтального скролу (719ms)
+  ok 4 [chrome] › mobile.spec.ts:16:9 › ширина 768px › кошик без горизонтального скролу (1.0s)
+  ok 5 [chrome] › mobile.spec.ts:10:9 › ширина 1280px › каталог без горизонтального скролу (751ms)
+  ok 6 [chrome] › mobile.spec.ts:16:9 › ширина 1280px › кошик без горизонтального скролу (652ms)
+  ok 7 [chrome] › shop.spec.ts:43:5 › каталог відкривається і картка товару показує опис (4.2s)
+  ok 8 [chrome] › shop.spec.ts:50:5 › гість при оформленні отримує запит на вхід (4.5s)
+  ok 9 [chrome] › shop.spec.ts:59:5 › покупець оформлює замовлення і бачить його номер (5.6s)
+  ok 10 [chrome] › shop.spec.ts:69:5 › покупець не бачить адмін-панелі (4.3s)
+  ok 11 [chrome] › shop.spec.ts:75:5 › адміністратор відкриває панель і бачить вкладки (4.7s)
+  ok 12 [chrome] › shop.spec.ts:84:5 › каталог без серйозних порушень доступності (axe, WCAG 2.2 AA) (6.3s)
+  ok 13 [chrome] › shop.spec.ts:101:5 › повтор «Оформити» після обриву відповіді не створює друге замовлення (6.2s)
+  ok 14 [chrome] › shop.spec.ts:137:5 › екрани входу, кошика і замовлень без серйозних порушень доступності (8.0s)
+
+  Slow test file: [chrome] › shop.spec.ts (43.9s)
+  Consider splitting slow test files to speed up parallel execution
+  14 passed (54.0s)

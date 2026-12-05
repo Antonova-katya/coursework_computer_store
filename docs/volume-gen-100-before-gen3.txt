@@ -1,0 +1,15 @@
+Timing is on.
+DELETE 200
+Time: 5.009 ms
+DELETE 100
+Time: 11.096 ms
+INSERT 0 100
+Time: 5.382 ms
+INSERT 0 200
+Time: 7.388 ms
+UPDATE 100
+Time: 11.475 ms
+ANALYZE
+Time: 3.653 ms
+ANALYZE
+Time: 2.116 ms
