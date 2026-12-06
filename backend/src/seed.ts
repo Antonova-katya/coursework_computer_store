@@ -7,8 +7,7 @@ import { Category, Product, PromoCode, User } from './entities';
 // Навчальні дані: ціни і наявність умовні. Паролі демо-акаунтів не є секретами, але мають відповідати політиці довжини.
 const ds = new DataSource({ ...dataSourceOptions, synchronize: false });
 
-// Шляхи до фото лежать у frontend/public/img. Застосовується при першому заповненні,
-// і при повторному запуску seed (тоді оновлює лише фото).
+// Шляхи до фото лежать у frontend/public/img. Застосовується при першому заповненні, і при повторному запуску seed (тоді оновлює лише фото).
 async function applyPhotos(ds: DataSource) {
   const photos: Record<string, string> = {
     'Ноутбук Demo 14"': '/img/laptop-14.jpg',

@@ -61,7 +61,7 @@ export class OrdersService {
     });
     const byId = new Map(products.map((p) => [p.id, p]));
 
-        // 3a. Доступність і ціни: збираємо всі зміни, жодних змін у БД ще немає
+    // 3a. Доступність і ціни: збираємо всі зміни, жодних змін у БД ще немає
     const priceChanges: { productId: number; currentPriceCents: number }[] = [];
     for (const id of ids) {
       const w = wanted.get(id)!;
@@ -90,7 +90,7 @@ export class OrdersService {
         m.create(OrderItem, {
           productId: p.id,
           productTitle: p.title,
-          unitPriceCents: p.priceCents, // знімок ціни
+          unitPriceCents: p.priceCents, 
           qty: w.qty,
         }),
       );
@@ -154,7 +154,7 @@ export class OrdersService {
   async listMine(userId: number, page = 1, pageSize = 20) {
     const [items, total] = await this.orders.findAndCount({
       where: { userId },
-      order: { createdAt: 'DESC', id: 'DESC' },   // стабільний порядок
+      order: { createdAt: 'DESC', id: 'DESC' }, 
       skip: (page - 1) * pageSize,
       take: pageSize,
     });

@@ -64,7 +64,6 @@ function idemKey() {
 }
 
 export default function (data) {
-  // Беремо поточну ціну з картки товару, як це робить фронтенд перед оформленням
   const card = http.get(`${BASE}/products/${data.productId}`);
   check(card, { 'картка 200': (r) => r.status === 200 });
   const priceCents = card.status === 200 ? card.json('priceCents') : 0;
@@ -82,9 +81,7 @@ export default function (data) {
     responseCallback: http.expectedStatuses(201, 409),
   });
 
-  check(res, {
-    'оформлено (201) або бізнес-відмова (409)': (r) => r.status === 201 || r.status === 409,
-  });
+  check(res, {'оформлено (201) або бізнес-відмова (409)': (r) => r.status === 201 || r.status === 409,});
 
   sleep(1);
 }

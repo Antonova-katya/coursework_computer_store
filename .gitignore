@@ -2,3 +2,5 @@
 node_modules
 test-results/
 backend/coverage/
+backend/dist/
+frontend/dist/

@@ -87,21 +87,36 @@ test('каталог без серйозних порушень доступно
   await axeCritical(page, 'каталог');
 });
 
+async function apiLogin(email: string, password: string): Promise<string> {
+  const ctx = await pwRequest.newContext();
+  const r = await ctx.post(`${API}/auth/login`, { data: { email, password } });
+  if (!r.ok()) throw new Error(`login ${email}: ${r.status()}`);
+  const { accessToken } = await r.json();
+  await ctx.dispose();
+  return accessToken as string;
+}
+
 // Кількість замовлень поточного покупця через API.
-async function ordersCount(page: Page) {
-  return page.evaluate(async () => {
-    const s = JSON.parse(localStorage.getItem('session')!);
-    const r = await fetch('http://localhost:3000/orders', {
-      headers: { Authorization: `Bearer ${s.token}` },
-    });
-    return (await r.json()).length as number;
+async function ordersCount(token: string): Promise<number> {
+  const ctx = await pwRequest.newContext();
+  const r = await ctx.get(`${API}/orders`, {
+    headers: { Authorization: `Bearer ${token}` },
   });
+  const body = await r.json();
+  await ctx.dispose();
+  if (!r.ok()) throw new Error(`GET /orders: ${r.status()} ${JSON.stringify(body)}`);
+  if (Array.isArray(body)) return body.length;
+  if (typeof body.total === 'number') return body.total;
+  throw new Error(`GET /orders: неочікувана форма ${JSON.stringify(body).slice(0, 200)}`);
 }
 
 test('повтор «Оформити» після обриву відповіді не створює друге замовлення', async ({ page }) => {
+  const token = await apiLogin('customer@shop.test', 'customer-demo-passphrase-2026');
+  const before = await ordersCount(token);
+  expect(before).toEqual(expect.any(Number));
+
   await page.goto('/');
   await login(page, 'customer@shop.test', 'customer-demo-passphrase-2026');
-  const before = await ordersCount(page);
 
   // Сервер виконує запит, але браузер не отримує відповідь.
   await page.route('**/orders/checkout', async (route) => {
@@ -123,7 +138,7 @@ test('повтор «Оформити» після обриву відповід
   await expect(page.getByText(/Замовлення №\d+ створено/)).toBeVisible();
 
   // Має з'явитися рівно одне нове замовлення.
-  expect(await ordersCount(page)).toBe(before + 1);
+  expect(await ordersCount(token)).toBe(before + 1);
 });
 
 async function axeCritical(page: Page, label: string) {

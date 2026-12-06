@@ -1,6 +1,4 @@
-import {
-  Check, Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, OneToMany, PrimaryGeneratedColumn,
-} from 'typeorm';
+import {Check, Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, OneToMany, PrimaryGeneratedColumn,} from 'typeorm';
 
 export type Role = 'customer' | 'admin';
 export type OrderStatus = 'new' | 'paid' | 'shipped' | 'cancelled';

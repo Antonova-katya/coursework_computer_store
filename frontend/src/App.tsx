@@ -7,8 +7,7 @@ type Role = 'customer' | 'admin';
 type Session = { token: string; role: Role };
 type Category = { id: number; name: string };
 type Product = {id: number; title: string; description: string; priceCents: number;
-  stock: number; categoryId: number; active?: boolean; category?: Category;
-  imageUrl?: string | null;};
+  stock: number; categoryId: number; active?: boolean; category?: Category; imageUrl?: string | null;};
 
 function newKey(): string {
   const b = crypto.getRandomValues(new Uint8Array(16));
@@ -19,9 +18,8 @@ function newKey(): string {
 }
 
 type CartLine = { productId: number; title: string; qty: number; seenPriceCents: number };
-type OrderRow = {
-    id: number; status: string; totalCents: number; discountCents: number; createdAt: string;
-    items: { productTitle: string; qty: number; unitPriceCents: number }[]; };
+type OrderRow = {id: number; status: string; totalCents: number; discountCents: number; createdAt: string;
+                 items: { productTitle: string; qty: number; unitPriceCents: number }[]; };
 type Page = 'catalog' | 'product' | 'cart' | 'orders' | 'admin' | 'login';
 
 const money = (cents: number) => (cents / 100).toFixed(2) + ' грн';
@@ -42,7 +40,6 @@ export default function App() {
   useEffect(() => { localStorage.setItem('session', JSON.stringify(session)); }, [session]);
   useEffect(() => { localStorage.setItem('cart', JSON.stringify(cart)); }, [cart]);
 
-  // Ціна в кошику — лише підказка. Остаточну ціну сервер перевірить при оформленні.
   function addToCart(p: Product, qty = 1) {
     setCart((prev) => {
       const line = prev.find((l) => l.productId === p.id);
@@ -230,12 +227,7 @@ function keyFor(cart: CartLine[]): string {
   return fresh.key;
 }
 
-function Cart({
-  cart,
-  setCart,
-  token,
-  onNeedLogin,
-}: {
+function Cart({cart, setCart, token, onNeedLogin,}: {
   cart: CartLine[];
   setCart: Dispatch<SetStateAction<CartLine[]>>;
   token: string | null;
@@ -297,7 +289,6 @@ function Cart({
       const body = err.body ?? {};
 
       if (body.code === 'PRICE_CHANGED') {
-        // Сервер повертає всі зміни разом: оновлюємо кожен змінений рядок кошика
         const changes = (body.changes ?? []) as { productId: number; currentPriceCents: number }[];
         setCart((prev) => prev.map((l) => {
             const c = changes.find((x) => x.productId === l.productId);
@@ -729,9 +720,7 @@ function ProductRow({ p, categories, token, onSave, onStockChanged }: {
   );
 }
 
-function ProductPage({
-  id, onAdd, onBack,
-}: {
+function ProductPage({id, onAdd, onBack,}: {
   id: number;
   onAdd: (p: Product, qty: number) => void;
   onBack: () => void;
@@ -746,8 +735,7 @@ function ProductPage({
     setError('');
     setQty(1);
     setAdded(false);
-    api<Product>(`/products/${id}`).then(setP).catch((e) => setError(e.message));
-  }, [id]);
+    api<Product>(`/products/${id}`).then(setP).catch((e) => setError(e.message)); }, [id]);
 
   if (error) return <p className="error">Товар не знайдено: {error}</p>;
   if (!p) return <p className="muted">Завантаження…</p>;

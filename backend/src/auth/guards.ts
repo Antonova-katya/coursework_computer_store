@@ -8,10 +8,7 @@ import { Role } from '../entities';
 export const ROLES_KEY = 'roles';
 export const Roles = (...roles: Role[]) => SetMetadata(ROLES_KEY, roles);
 
-export interface AuthUser {
-  id: number;
-  role: Role;
-}
+export interface AuthUser {id: number; role: Role;}
 
 // Перевіряє JWT і роль. Роль читається з токена, який підписаний сервером.
 @Injectable()
@@ -28,9 +25,7 @@ export class JwtAuthGuard implements CanActivate {
     try {
       const payload = this.jwt.verify<{ sub: number; role: Role }>(token);
       user = { id: payload.sub, role: payload.role };
-    } catch {
-      throw new UnauthorizedException();
-    }
+    } catch {throw new UnauthorizedException();}
     req.user = user;
 
     const roles = this.reflector.getAllAndOverride<Role[]>(ROLES_KEY, [
