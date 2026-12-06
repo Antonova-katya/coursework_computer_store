@@ -7,6 +7,7 @@ export type OrderStatus = 'new' | 'paid' | 'shipped' | 'cancelled';
 export class Category {
   @PrimaryGeneratedColumn() id!: number;
   @Column({ unique: true }) name!: string;
+  @OneToMany(() => Product, (product) => product.category) products!: Product[];
 }
 
 // Ціни зберігаємо в копійках (integer), щоб не було похибок float.
@@ -26,6 +27,7 @@ export class Product {
   category!: Category;
   @Column({ name: 'category_id' }) categoryId!: number;
   @Column({ name: 'image_url', type: 'varchar', nullable: true }) imageUrl!: string | null;
+  @OneToMany(() => OrderItem, (item) => item.product) orderItems!: OrderItem[];
 }
 
 @Entity('users')
@@ -34,6 +36,7 @@ export class User {
   @Column({ unique: true }) email!: string;
   @Column({ name: 'password_hash' }) passwordHash!: string;
   @Column({ type: 'varchar', default: 'customer' }) role!: Role;
+  @OneToMany(() => Order, (order) => order.user) orders!: Order[];
 }
 
 @Entity('promo_codes')
@@ -42,6 +45,7 @@ export class PromoCode {
   @Column({ unique: true }) code!: string;
   @Column({ name: 'percent_off', type: 'integer' }) percentOff!: number;
   @Column({ default: true }) active!: boolean;
+  @OneToMany(() => Order, (order) => order.promo) orders!: Order[];
 }
 
 @Entity('orders')
@@ -55,6 +59,9 @@ export class Order {
   @Column({ name: 'total_cents', type: 'integer' }) totalCents!: number;
   @Column({ name: 'discount_cents', type: 'integer', default: 0 }) discountCents!: number;
   @Column({ name: 'promo_code', type: 'varchar', nullable: true }) promoCode!: string | null;
+  @ManyToOne(() => PromoCode, (promo) => promo.orders, { nullable: true, onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'promo_code', referencedColumnName: 'code' })
+  promo!: PromoCode | null;
   // Ключ ідемпотентності: повторне надсилання з тим самим ключем не створює друге замовлення
   @Column({ name: 'idempotency_key', type: 'varchar', nullable: true, unique: true })
   idempotencyKey!: string | null;
@@ -73,6 +80,9 @@ export class OrderItem {
   @JoinColumn({ name: 'order_id' })
   order!: Order;
   @Column({ name: 'product_id' }) productId!: number;
+  @ManyToOne(() => Product, (product) => product.orderItems, { nullable: false, onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'product_id' })
+  product!: Product;
   @Column({ name: 'product_title' }) productTitle!: string;
   @Column({ name: 'unit_price_cents', type: 'integer' }) unitPriceCents!: number;
   @Column({ type: 'integer' }) qty!: number;
